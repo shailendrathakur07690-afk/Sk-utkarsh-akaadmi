@@ -1,1 +1,155 @@
 index.html
+
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SK उत्कर्ष अकादमी</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fff5fa;color:#29212a}
+header{background:linear-gradient(135deg,#e84d99,#9d2864);color:white;padding:24px 16px;border-radius:0 0 25px 25px}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0}
+main{padding:15px;max-width:750px;margin:auto}
+h2{font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;border-radius:15px;padding:17px 12px;box-shadow:0 3px 12px #eacbdc;cursor:pointer}
+.card b{display:block;margin-top:8px}
+button{border:0;border-radius:10px;padding:12px;background:#d83e88;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.back{background:#555;margin-bottom:12px}
+.item{background:white;border-radius:12px;padding:15px;margin:10px 0;box-shadow:0 2px 8px #ead8e2}
+.small{color:#777;font-size:13px}
+input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;margin:7px 0;font:inherit}
+.option{display:block;text-align:left;width:100%;background:#fce5f1;color:#5c2140;margin:7px 0}
+footer{text-align:center;padding:25px;color:#777;font-size:12px}
+body.dark{background:#19151b;color:white}
+body.dark .card,body.dark .item{background:#302733;color:white}
+body.dark .option{background:#513449;color:white}
+body.dark input,body.dark textarea{background:#302733;color:white}
+</style>
+</head>
+<body>
+<header>
+<h1>🌸 SK उत्कर्ष अकादमी</h1>
+<p>RBSE कक्षा 12 कला संकाय</p>
+<p>आपकी सफलता, हमारा संकल्प</p>
+</header>
+<main id="app"></main>
+<footer>SK उत्कर्ष अकादमी • विद्यार्थियों के उज्ज्वल भविष्य के लिए</footer>
+
+<script>
+const subjects={
+"इतिहास":["ईंटें, मनके तथा अस्थियाँ","राजा, किसान और नगर","बन्धुत्व, जाति तथा वर्ग","विचारक, विश्वास और इमारतें","यात्रियों के नजरिए","भक्ति-सूफी परंपराएँ","विजयनगर","किसान, जमींदार और राज्य","शासक और मुगल दरबार","उपनिवेशवाद और देहात","1857 का विद्रोह","महात्मा गांधी और राष्ट्रीय आंदोलन"],
+"भूगोल":["मानव भूगोल: प्रकृति एवं विषय क्षेत्र","विश्व जनसंख्या","मानव विकास","प्राथमिक क्रियाएँ","द्वितीयक क्रियाएँ","तृतीयक एवं चतुर्थ क्रियाएँ","परिवहन एवं संचार","अंतरराष्ट्रीय व्यापार"],
+"राजनीति विज्ञान":["राष्ट्र निर्माण के समक्ष चुनौतियाँ","एक दल के प्रभुत्व का दौर","नियोजित विकास की राजनीति","भारत के विदेश संबंध","कांग्रेस प्रणाली: चुनौतियाँ और पुनर्स्थापना","लोकतांत्रिक व्यवस्था का संकट","जन आंदोलनों का उदय","क्षेत्रीय आकांक्षाएँ"],
+"हिंदी अनिवार्य":["आत्मपरिचय","एक गीत","पतंग","कविता के बहाने","बात सीधी थी पर","कैमरे में बंद अपाहिज","सिल्वर वैडिंग","जूझ","अतीत में दबे पाँव"],
+"अंग्रेज़ी":["The Last Lesson","Lost Spring","Deep Water","The Rattrap","Indigo","Poets and Pancakes","The Interview","Going Places","My Mother at Sixty-Six","Keeping Quiet","A Thing of Beauty","A Roadside Stand"]
+};
+
+const data={
+"आत्मपरिचय":{
+note:"इस कविता में कवि अपने आंतरिक व्यक्तित्व, विचारों, भावनाओं और जीवन के प्रति अपने दृष्टिकोण को व्यक्त करता है। कविता जीवन के सुख-दुःख और प्रेम की अनुभूति को सामने रखती है।",
+questions:["आत्मपरिचय कविता के रचनाकार कौन हैं?","कविता का केंद्रीय भाव क्या है?"],
+answers:["हरिवंश राय बच्चन।","कवि अपने व्यक्तित्व, भावनाओं और जीवन-दृष्टि का परिचय देता है।"]
+}
+};
+
+let currentSubject="";
+let currentChapter="";
+let score=0;
+let qindex=0;
+let selected=null;
+const quiz=[
+{q:"आत्मपरिचय कविता के रचनाकार कौन हैं?",o:["निराला","हरिवंश राय बच्चन","आलोक धन्वा","कुँवर नारायण"],a:1},
+{q:"मानव भूगोल का मुख्य अध्ययन किससे संबंधित है?",o:["मानव और पर्यावरण के संबंध","केवल ग्रह","केवल वनस्पति","केवल महासागर"],a:0},
+{q:"भारत में राष्ट्र निर्माण के समय एक प्रमुख चुनौती क्या थी?",o:["रियासतों का एकीकरण","अंतरिक्ष यात्रा","औद्योगिक क्रांति","यूरोपीय संघ"],a:0}
+];
+
+function home(){
+document.getElementById("app").innerHTML=`
+<h2>नमस्ते विद्यार्थी! 👋</h2>
+<div class="item">📚 अपनी कक्षा 12 की पढ़ाई यहाँ से शुरू करें।</div>
+<h2>अपने विषय चुनें</h2>
+<div class="grid">${Object.keys(subjects).map(s=>`<div class="card" onclick="openSubject('${s}')">📖<b>${s}</b><span class="small">अध्याय देखें →</span></div>`).join("")}</div>
+<h2>अन्य सुविधाएँ</h2>
+<div class="grid">
+<div class="card" onclick="startQuiz()">📝<b>दैनिक टेस्ट</b></div>
+<div class="card" onclick="mapPage()">🗺️<b>मैप अभ्यास</b></div>
+<div class="card" onclick="planner()">📅<b>स्टडी प्लानर</b></div>
+<div class="card" onclick="papers()">📄<b>बोर्ड पेपर</b></div>
+<div class="card" onclick="mistakes()">📒<b>गलतियों की कॉपी</b></div>
+<div class="card" onclick="toggleDark()">🌙<b>डार्क मोड</b></div>
+</div>`;
+}
+function back(){home()}
+function openSubject(s){
+currentSubject=s;
+document.getElementById("app").innerHTML=`<button class="back" onclick="back()">← वापस</button><h2>${s}</h2><p class="small">अपना अध्याय चुनें</p>${subjects[s].map(c=>`<div class="item" onclick="chapter('${c.replace(/'/g,"\\'")}')">📘 ${c}　→</div>`).join("")}`;
+}
+function chapter(c){
+currentChapter=c;
+let d=data[c];
+document.getElementById("app").innerHTML=`<button class="back" onclick="openSubject(currentSubject)">← अध्याय सूची</button><h2>${c}</h2>
+<div class="item"><b>📚 सम्पूर्ण नोट्स</b><p>${d?d.note:"इस अध्याय की विस्तृत सामग्री अभी जोड़ी जानी बाकी है। यहाँ अध्यायवार नोट्स, परिभाषाएँ और मुख्य बिंदु जोड़े जाएँगे।"}</p></div>
+<div class="item"><b>✍️ महत्त्वपूर्ण प्रश्न-उत्तर</b>${d?d.questions.map((q,i)=>`<p><b>प्रश्न:</b> ${q}<br><b>उत्तर:</b> ${d.answers[i]}</p>`).join(""):"इस अध्याय के बोर्ड स्तर के प्रश्न-उत्तर सामग्री तैयार होने पर यहाँ दिखेंगे।"}</div>
+<div class="item"><b>📝 अध्याय टेस्ट</b><p>इस अध्याय का अभ्यास टेस्ट दें।</p><button onclick="startQuiz()">टेस्ट शुरू करें</button></div>
+<div class="item"><b>📜 पिछले वर्षों के प्रश्न</b><p>प्रमाणित RBSE प्रश्नपत्रों से प्रश्न जोड़ने का विभाग।</p></div>`;
+}
+function startQuiz(){
+qindex=0;score=0;selected=null;showQuestion();
+}
+function showQuestion(){
+if(qindex>=quiz.length){
+document.getElementById("app").innerHTML=`<h2>टेस्ट पूरा हुआ 🎉</h2><div class="item"><h2>अंक: ${score}/${quiz.length}</h2><button onclick="home()">होम पर जाएँ</button></div>`;
+localStorage.setItem("lastScore",score+"/"+quiz.length);
+return;
+}
+let q=quiz[qindex];
+document.getElementById("app").innerHTML=`<button class="back" onclick="home()">← वापस</button><h2>टेस्ट ${qindex+1}/${quiz.length}</h2><div class="item"><b>${q.q}</b>${q.o.map((o,i)=>`<button class="option" onclick="answer(${i})">${"ABCD"[i]}. ${o}</button>`).join("")}</div>`;
+}
+function answer(i){
+if(i===quiz[qindex].a)score++;
+qindex++;showQuestion();
+}
+function mapPage(){
+document.getElementById("app").innerHTML=`<button class="back" onclick="home()">← वापस</button><h2>🗺️ मैप अभ्यास</h2><div class="item"><b>इतिहास मैप</b><p>हड़प्पा, मोहनजोदड़ो, लोथल, धौलावीरा और कालीबंगा जैसे स्थलों का अभ्यास करें।</p></div><div class="item"><b>भूगोल मैप</b><p>भारत के राज्य, प्रमुख नदियाँ, पर्वत और औद्योगिक क्षेत्र अभ्यास के लिए।</p></div><p class="small">यह अभी स्थानों की सूची है, इंटरैक्टिव नक्शा बाद में जोड़ा जाएगा।</p>`;
+}
+function planner(){
+document.getElementById("app").innerHTML=`<button class="back" onclick="home()">← वापस</button><h2>📅 स्टडी प्लानर</h2><div class="item"><input id="task" placeholder="आज का पढ़ाई का लक्ष्य लिखें"><button onclick="addTask()">लक्ष्य जोड़ें</button><div id="tasks"></div></div>`;
+renderTasks();
+}
+function renderTasks(){
+let t=JSON.parse(localStorage.getItem("tasks")||"[]");
+let el=document.getElementById("tasks");
+if(el)el.innerHTML=t.map((x,i)=>`<p><input type="checkbox" style="width:auto" onchange="doneTask(${i},this.checked)" ${x.done?"checked":""}> ${x.name}</p>`).join("");
+}
+function addTask(){
+let v=document.getElementById("task").value.trim();if(!v)return;
+let t=JSON.parse(localStorage.getItem("tasks")||"[]");t.push({name:v,done:false});localStorage.setItem("tasks",JSON.stringify(t));renderTasks();
+}
+function doneTask(i,v){
+let t=JSON.parse(localStorage.getItem("tasks")||"[]");t[i].done=v;localStorage.setItem("tasks",JSON.stringify(t));
+}
+function papers(){
+document.getElementById("app").innerHTML=`<button class="back" onclick="home()">← वापस</button><h2>📄 बोर्ड पेपर</h2><div class="item">RBSE 2025 के मूल प्रश्नपत्र यहाँ जोड़े जाएँगे।</div><div class="item">मॉडल पेपर और अभ्यास पेपर का विभाग।</div>`;
+}
+function mistakes(){
+document.getElementById("app").innerHTML=`<button class="back" onclick="home()">← वापस</button><h2>📒 गलतियों की कॉपी</h2><textarea id="mistake" placeholder="अपनी गलती और सही उत्तर लिखें"></textarea><button onclick="saveMistake()">सेव करें</button><div id="saved"></div>`;
+showMistakes();
+}
+function saveMistake(){
+let v=document.getElementById("mistake").value.trim();if(!v)return;
+let a=JSON.parse(localStorage.getItem("mistakes")||"[]");a.push(v);localStorage.setItem("mistakes",JSON.stringify(a));showMistakes();
+}
+function showMistakes(){
+let el=document.getElementById("saved");if(el)el.innerHTML=JSON.parse(localStorage.getItem("mistakes")||"[]").map(x=>`<div class="item">${x}</div>`).join("");
+}
+function toggleDark(){document.body.classList.toggle("dark")}
+home();
+</script>
+</body>
+</html>
